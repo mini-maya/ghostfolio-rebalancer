@@ -22,13 +22,8 @@
 
   <div class="toolbar-actions">
     @if (showGhostfolioButton()) {
-      <button
-        class="ghostfolio-link-button"
-        type="button"
-        [disabled]="!canOpenGhostfolio()"
-        (click)="openGhostfolio()"
-      >
-        {{ isGhostfolioLoading() ? 'Opening Ghostfolio...' : 'Ghostfolio' }}
+      <button class="ghostfolio-link-button" type="button" (click)="openGhostfolio()">
+        Ghostfolio
       </button>
     }
 

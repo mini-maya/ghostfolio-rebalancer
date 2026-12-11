@@ -396,29 +396,6 @@ app.get('/api/ghostfolio/performance', async (request, response, next) => {
   }
 });
 
-app.get('/api/ghostfolio/direct-login-url', async (request, response, next) => {
-  try {
-    const language = sanitizeLanguage(request.query.language);
-    const payload = await withActiveGhostfolioSession(request, async ({ baseUrl, bearerToken }) => {
-      await fetchHoldings(baseUrl, bearerToken);
-
-      return {
-        baseUrl,
-        bearerToken
-      };
-    });
-
-    response.json({
-      url: new URL(
-        `${language}/auth/${encodeURIComponent(payload.bearerToken)}`,
-        `${payload.baseUrl}/`
-      ).toString()
-    });
-  } catch (error) {
-    next(error);
-  }
-});
-
 app.use(express.static(distDirectory, { index: false }));
 
 app.get('/{*splat}', (request, response, next) => {
@@ -753,16 +730,6 @@ function readTokenPayload(payload) {
     accessToken,
     baseUrl
   };
-}
-
-function sanitizeLanguage(language) {
-  if (typeof language !== 'string') {
-    return 'en';
-  }
-
-  const match = language.trim().toLowerCase().match(/^[a-z]{2}/);
-
-  return match?.[0] ?? 'en';
 }
 
 async function withActiveGhostfolioSession(request, action) {

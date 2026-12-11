@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, from, map } from 'rxjs';
 
@@ -9,10 +9,6 @@ interface HoldingsResponse {
 interface ActivitiesResponse {
   activities?: RemoteActivity[];
   count?: number;
-}
-
-interface DirectLoginUrlResponse {
-  url: string;
 }
 
 interface PortfolioPerformanceEntry {
@@ -237,22 +233,6 @@ export class GhostfolioApi {
           .filter(({ date }) => Boolean(date));
       })
     );
-  }
-
-  public getDirectLoginUrl(language: string) {
-    return this.http
-      .get<DirectLoginUrlResponse>('/api/ghostfolio/direct-login-url', {
-        params: new HttpParams().set('language', language)
-      })
-      .pipe(
-        map(({ url }) => {
-          if (!url) {
-            throw new Error('The direct Ghostfolio login URL is missing.');
-          }
-
-          return url;
-        })
-      );
   }
 
   private async fetchAllActivities(): Promise<RemoteActivity[]> {

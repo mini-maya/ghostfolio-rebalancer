@@ -1,32 +1,14 @@
 import { DOCUMENT } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 
 import packageJson from '../../package.json';
 import { AuthService } from './app/auth/auth.service';
 import { RuntimeConfigService } from './app/runtime-config';
-import { GhostfolioApi } from './app/services/ghostfolio-api';
 
 type ThemeMode = 'system' | 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'ghostfolio-rebalancer-theme';
-const SUPPORTED_GHOSTFOLIO_LANGUAGES = new Set([
-  'ca',
-  'de',
-  'en',
-  'es',
-  'fr',
-  'it',
-  'ko',
-  'nl',
-  'pl',
-  'pt',
-  'tr',
-  'uk',
-  'zh'
-]);
 
 @Component({
   selector: 'app-root',
@@ -38,13 +20,11 @@ export class App {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
-  private readonly ghostfolioApi = inject(GhostfolioApi);
   private readonly router = inject(Router);
   private readonly runtimeConfigService = inject(RuntimeConfigService);
   private readonly runtimeConfig = this.runtimeConfigService.config;
   protected readonly appVersion = packageJson.version;
   protected readonly ghostfolioErrorMessage = signal('');
-  protected readonly isGhostfolioLoading = signal(false);
   protected readonly isLoggingOut = signal(false);
   protected readonly themeMode = signal<ThemeMode>(readStoredThemeMode());
   protected readonly showGhostfolioButton = computed(() => {
@@ -65,9 +45,6 @@ export class App {
       !this.runtimeConfig().hasStoredAccounts;
 
     return !isEnvAutoLoginSession;
-  });
-  protected readonly canOpenGhostfolio = computed(() => {
-    return this.showGhostfolioButton() && !this.isGhostfolioLoading();
   });
   protected readonly isAboutDialogOpen = signal(false);
   private readonly systemPrefersDark = signal(readSystemPrefersDark());
@@ -103,7 +80,7 @@ export class App {
     }
   }
 
-  protected async openGhostfolio() {
+  protected openGhostfolio() {
     const baseUrl = this.authService.baseUrl();
 
     this.ghostfolioErrorMessage.set('');
@@ -123,29 +100,7 @@ export class App {
 
     popup.opener = null;
 
-    this.isGhostfolioLoading.set(true);
-
-    try {
-      const language = resolveBrowserLanguage();
-      const ghostfolioAuthUrl = await firstValueFrom(
-        this.ghostfolioApi.getDirectLoginUrl(language)
-      );
-      popup.location.replace(ghostfolioAuthUrl);
-    } catch (error) {
-      if (!popup.closed) {
-        popup.close();
-      }
-
-      if (error instanceof HttpErrorResponse && error.status === 401) {
-        this.ghostfolioErrorMessage.set('Please sign in again before opening Ghostfolio.');
-      } else {
-        this.ghostfolioErrorMessage.set(
-          'Ghostfolio direct login failed. Please verify your credentials and try again.'
-        );
-      }
-    } finally {
-      this.isGhostfolioLoading.set(false);
-    }
+    popup.location.replace(baseUrl);
   }
 
   protected async logout() {
@@ -187,22 +142,4 @@ function readStoredThemeMode(): ThemeMode {
 
 function readSystemPrefersDark(): boolean {
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
-}
-
-function resolveBrowserLanguage(): string {
-  const localeCandidate = navigator.language || navigator.languages?.[0] || '';
-  const normalizedCandidate = localeCandidate.trim().toLowerCase();
-  const languageMatch = normalizedCandidate.match(/^[a-z]{2}/);
-
-  if (!languageMatch) {
-    return 'en';
-  }
-
-  const language = languageMatch[0];
-
-  if (!SUPPORTED_GHOSTFOLIO_LANGUAGES.has(language)) {
-    return 'en';
-  }
-
-  return language;
 }

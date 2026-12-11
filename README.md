@@ -198,6 +198,10 @@ URL field and auto-connect stays disabled. If you also fill in local `user` +
 `password`, the app first validates Ghostfolio access and then reveals a
 password-confirmation field so it can create a stored local account.
 
+The **Ghostfolio** toolbar button opens the configured Ghostfolio URL in a new
+tab. To reuse a login across tabs, select **Stay signed in** when signing in
+directly on that Ghostfolio URL in the same browser.
+
 **Allocation dialog**: After loading holdings, this dialog opens when no target
 allocations are configured yet. It starts with generated values from current
 holdings, lets you edit each target, and only allows confirmation when the total is
